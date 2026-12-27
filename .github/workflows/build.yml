@@ -1,0 +1,24 @@
+name: build
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Build
+        run: |
+          unzip -o *.zip
+          curl -fsSLo gradle.zip https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
+          unzip -q gradle.zip
+          cd killaura
+          ../gradle-9.2.1/bin/gradle build --no-daemon
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ github.run_number }}" killaura/build/libs/*.jar --title "Kill Aura" --notes "Сборка мода" 
